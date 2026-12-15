@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The authorization code is in this page's URL: never leak it to other sites. -->
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>IMANFT · Izin TikTok diterima</title>
+<style>
+  :root { color-scheme: light dark; --bg:#0f1412; --card:#171e1b; --ink:#e8efe9; --muted:#9aa8a0; --accent:#7fd1b3; --warn:#f0c674; --bad:#f08b7f; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--ink);
+         font:15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; padding:24px; }
+  main { width:100%; max-width:560px; background:var(--card); border:1px solid #26302b; border-radius:14px; padding:28px; }
+  h1 { font-size:20px; margin:0 0 6px; }
+  p { color:var(--muted); margin:8px 0; }
+  ol { color:var(--muted); padding-left:20px; margin:12px 0; }
+  li { margin:4px 0; }
+  strong { color:var(--ink); }
+  .url { width:100%; font:12px ui-monospace, Consolas, monospace; background:#0b0f0d; color:var(--ink); border:1px solid #26302b;
+         border-radius:8px; padding:10px; resize:none; height:96px; word-break:break-all; }
+  button { margin-top:12px; width:100%; padding:12px; font:600 15px system-ui, sans-serif; border:0; border-radius:10px;
+           background:var(--accent); color:#0b1511; cursor:pointer; }
+  .status { margin-top:10px; font-size:13px; min-height:1.4em; }
+  .ok { color:var(--accent); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  .note { font-size:12px; border-top:1px solid #26302b; margin-top:18px; padding-top:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Izin TikTok diterima</h1>
+  <p id="lead">Halaman ini cuma tempat singgah. Tidak ada yang dikirim ke server mana pun dari sini.</p>
+  <ol>
+    <li>Klik <strong>Salin URL</strong> di bawah.</li>
+    <li>Kembali ke dashboard IMANFT → <strong>Akun &amp; konektor</strong> → Business API.</li>
+    <li>Tempel di <strong>langkah 3</strong>, lalu klik <strong>Hubungkan akun</strong> (berlaku ±10 menit, sekali pakai).</li>
+  </ol>
+  <textarea id="url" class="url" readonly aria-label="URL lengkap halaman ini"></textarea>
+  <button id="copy" type="button">Salin URL</button>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <p class="note">Jangan bagikan URL ini ke orang lain atau ke chat. Kodenya hanya bisa ditukar oleh aplikasi yang memegang App Secret Anda, dan kedaluwarsa dalam 10 menit.</p>
+</main>
+<script>
+  (function () {
+    var href = window.location.href;
+    var params = new URLSearchParams(window.location.search);
+    var field = document.getElementById('url');
+    var status = document.getElementById('status');
+    field.value = href;
+    if (params.has('error') || params.has('error_code')) {
+      document.getElementById('title').textContent = 'Izin TikTok tidak diberikan';
+      status.className = 'status bad';
+      status.textContent = 'TikTok mengembalikan error (dibatalkan/ditolak). Ulangi dari tombol Izinkan di dashboard.';
+    } else if (!(params.has('code') || params.has('auth_code')) || !params.has('state')) {
+      status.className = 'status warn';
+      status.textContent = 'URL ini belum berisi kode izin. Buka halaman ini lewat tombol Izinkan di dashboard IMANFT.';
+    }
+    document.getElementById('copy').addEventListener('click', function () {
+      var done = function () { status.className = 'status ok'; status.textContent = 'Tersalin. Tempel di dashboard IMANFT langkah 3.'; };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(href).then(done, function () { field.select(); document.execCommand('copy'); done(); });
+      } else { field.select(); document.execCommand('copy'); done(); }
+    });
+  })();
+</script>
+</body>
+</html>
